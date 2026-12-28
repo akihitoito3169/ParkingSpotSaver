@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F5">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>駐車位置メモ</title>
+<style>
+:root{--bg:#F6F7F5;--card:#FFFFFF;--ink:#26302E;--sub:#62706C;--line:#D9DFDC;--blue:#1F5FA8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:18px;line-height:1.6}
+main{max-width:520px;margin:auto;padding:16px 16px 260px}
+h1{font-size:22px;margin:0 0 12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
+#when{font-size:28px;font-weight:700}
+#acc{color:var(--sub)}
+input[type=text]{width:100%;font:inherit;padding:14px;margin-top:12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+img{max-width:100%;margin-top:12px;border-radius:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+nav div{max-width:496px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;min-height:60px;border-radius:12px;border:2px solid var(--blue);background:var(--card);color:var(--blue)}
+#save{grid-column:1/-1;min-height:84px;font-size:24px;background:var(--blue);color:#fff}
+button:disabled{opacity:.4}
+#msg{min-height:1.6em;margin:8px 0;color:var(--blue)}
+</style>
+</head>
+<body>
+<main>
+  <h1>駐車位置メモ</h1>
+  <p id="msg" role="status"></p>
+  <div class="card">
+    <div id="when"></div>
+    <div id="acc"></div>
+    <input id="memo" type="text" placeholder="メモ（例：3階 B-12）">
+    <img id="pic" alt="駐車場所の写真" hidden>
+  </div>
+  <input id="file" type="file" accept="image/*" capture="environment" hidden>
+</main>
+<nav><div>
+  <button id="save">ここに駐車</button>
+  <button id="go">地図で戻る</button>
+  <button id="shot">写真を撮る</button>
+  <button id="clear" style="grid-column:1/-1;min-height:48px">記録を消す</button>
+</div></nav>
+<script>
+const KEY = 'parking-memo-v1';
+const $ = id => document.getElementById(id);
+let data = {}, armed = false;
+try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { $('msg').textContent = '保存できませんでした。空き容量を確認してください。'; }
+}
+function show() {
+  $('when').textContent = data.time ? new Date(data.time).toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) + ' に駐車' : 'まだ記録がありません';
+  $('acc').textContent = data.lat != null ? '位置の誤差：約' + Math.round(data.acc) + 'm' : '';
+  $('memo').value = data.memo || '';
+  $('pic').hidden = !data.photo;
+  if (data.photo) $('pic').src = data.photo;
+  $('go').disabled = data.lat == null;
+}
+$('save').onclick = () => {
+  if (!navigator.geolocation) { $('msg').textContent = 'この端末では位置を取得できません。'; return; }
+  $('save').disabled = true;
+  $('msg').textContent = '現在地を取得中…';
+  navigator.geolocation.getCurrentPosition(p => {
+    // 新しい駐車なので前のメモと写真は消す
+    data = {time: Date.now(), lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy};
+    $('save').disabled = false;
+    $('msg').textContent = '保存しました。';
+    store(); show();
+  }, () => {
+    $('save').disabled = false;
+    $('msg').textContent = '位置を取得できません。位置情報の許可を確認してください。';
+  }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
+};
+$('go').onclick = () => {
+  location.href = `https://www.google.com/maps/dir/?api=1&destination=${data.lat},${data.lng}&travelmode=walking`;
+};
+$('memo').oninput = () => { data.memo = $('memo').value; store(); };
+$('shot').onclick = () => $('file').click();
+$('file').onchange = () => {
+  const f = $('file').files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const r = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width * r; c.height = img.height * r;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    data.photo = c.toDataURL('image/jpeg', 0.7);
+    URL.revokeObjectURL(img.src);
+    store(); show();
+  };
+  img.src = URL.createObjectURL(f);
+  $('file').value = '';
+};
+$('clear').onclick = () => {
+  if (!armed) {
+    armed = true;
+    $('clear').textContent = 'もう一度押すと消します';
+    setTimeout(() => { armed = false; $('clear').textContent = '記録を消す'; }, 3000);
+    return;
+  }
+  armed = false;
+  $('clear').textContent = '記録を消す';
+  data = {}; store(); show();
+  $('msg').textContent = '消しました。';
+};
+show();
+</script>
+</body>
+</html>
