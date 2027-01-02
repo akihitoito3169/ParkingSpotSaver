@@ -1,1 +1,1 @@
-{"name":"駐車位置メモ","short_name":"駐車メモ","start_url":"./","display":"standalone","background_color":"#FBFAF5","theme_color":"#FBFAF5","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"background_color":"#fdf6ec","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"./icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"./icon-512.png","type":"image/png"}],"lang":"ja","name":"駐車メモ","scope":"./","short_name":"駐車メモ","start_url":"./","theme_color":"#1450a0"}

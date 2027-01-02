@@ -2,202 +2,716 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FBFAF5">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
-<title>駐車位置メモ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1450a0">
+<title>駐車メモ</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-:root{--bg:#FBFAF5;--card:#FFFFFF;--ink:#3D4A55;--sub:#66757F;--line:#D6EAF2;--blue:#2479B5}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:18px;line-height:1.6}
-main{max-width:520px;margin:auto;padding:12px 16px 190px}
-h1{font-size:22px;margin:0 0 12px}
-.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px}
-#when{font-size:28px;font-weight:700}
-#acc{color:var(--sub)}
-input[type=text]{width:100%;font:inherit;padding:14px;margin-top:12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-img{max-width:100%;margin-top:12px;border-radius:10px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-nav div{max-width:496px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{font:inherit;font-weight:700;min-height:60px;border-radius:999px;border:2px solid var(--blue);background:var(--card);color:var(--blue)}
-#shot{background:#FFF3D6}#go{background:#E3F4EA}
-#save{grid-column:1/-1;min-height:84px;font-size:24px;background:var(--blue);color:#fff}
-button:disabled{opacity:.4}
-#msg{min-height:1.6em;margin:8px 0;color:var(--blue)}
-h1{margin:0}#msg{margin:4px 0}
-#floors{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
-#floors button{min-height:46px;padding:0;border-radius:12px}
-#floors button[aria-pressed=true]{background:var(--blue);color:#fff}
-#dist{font-weight:700;color:var(--blue)}
-nav div{grid-template-columns:repeat(4,1fr);gap:8px}
-nav div button{font-size:14px;padding:4px;min-height:56px;border-radius:16px}
-nav div #save{font-size:22px;min-height:68px;border-radius:999px}
-label{display:block;margin-top:10px;font-size:16px}
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #fdf6ec; color: #26313d;
+    max-width: 520px; margin: 0 auto; padding: 6px 12px 4px;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 20px; margin: 2px 0; color: #1450a0; }
+  h1 .pmark {
+    display: inline-block; background: #1450a0; color: #fff; border-radius: 6px;
+    width: 30px; height: 30px; line-height: 30px; text-align: center; font-size: 20px;
+    vertical-align: -4px; margin-right: 6px;
+  }
+  button, .btn {
+    font-family: inherit; font-size: 16px; border: none; border-radius: 12px;
+    min-height: 50px; padding: 10px 12px; cursor: pointer; text-align: center;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; user-select: none;
+  }
+  button:disabled, .btn.disabled { opacity: .45; cursor: default; pointer-events: none; }
+  #manualBtn { background: #fff; color: #1450a0; border: 2px solid #1450a0; min-height: 44px; font-weight: 700; }
+  .card { background: #fff; border-radius: 16px; padding: 9px 12px; margin-top: 7px; box-shadow: 0 1px 4px rgba(60,40,10,.10); }
+  .label { font-size: 14px; font-weight: 700; color: #6b7684; margin: 0 0 6px; }
+  #floorGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .floorBtn { background: #eef2f8; color: #26313d; font-weight: 700; min-height: 46px; padding: 6px 2px; }
+  .floorBtn.selected { background: #1450a0; color: #fff; }
+  #memoInput {
+    width: 100%; font-size: 17px; font-family: inherit; padding: 10px 12px;
+    border: 2px solid #cfd8e3; border-radius: 12px; background: #fff; color: inherit;
+  }
+  #memoInput:focus { outline: none; border-color: #1450a0; }
+  .photoRow { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  #photoLabel { background: #eef2f8; color: #1450a0; font-weight: 700; flex: 1; min-height: 46px; }
+  #photoThumb { width: 60px; height: 44px; object-fit: cover; border-radius: 8px; display: none; }
+  #photoDelete { background: #f3e9e9; color: #b03030; min-height: 44px; display: none; }
+  #photoInput { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  #parkBtn { width: 100%; background: #1450a0; color: #fff; font-size: 20px; font-weight: 800; min-height: 54px; margin-top: 10px; }
+  #recordInfo { font-size: 16px; line-height: 1.45; }
+  #recordInfo .big { font-size: 20px; font-weight: 800; }
+  #recordInfo .sub { color: #6b7684; font-size: 14px; }
+  #mapBtn { width: 100%; background: #1a7a4a; color: #fff; font-weight: 800; font-size: 18px; min-height: 50px; margin-top: 8px; }
+  .shareRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  #share1Btn { background: #1450a0; color: #fff; font-weight: 800; min-height: 52px; }
+  #share2Btn { background: #5b7ba6; color: #fff; font-weight: 800; min-height: 52px; }
+  #share2Btn.emphasis {
+    background: #e8760a; box-shadow: 0 0 0 3px #ffd9ae;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .note { font-size: 13px; color: #6b7684; margin: 6px 2px 0; line-height: 1.4; }
+  #deleteBtn { width: 100%; background: #fff; color: #b03030; border: 2px solid #e3b8b8; font-weight: 700; margin-top: 10px; min-height: 46px; }
+  #deleteBtn.confirm { background: #b03030; color: #fff; border-color: #b03030; }
+  #status {
+    margin-top: 8px; font-size: 15px; line-height: 1.55; border-radius: 12px;
+    padding: 0 12px; max-height: 0; overflow: hidden; transition: padding .2s;
+    word-break: break-all; user-select: text;
+  }
+  #status.show { padding: 10px 12px; max-height: 300px; }
+  #status.ok { background: #e4f3e9; color: #14532d; }
+  #status.warn { background: #fdf0d8; color: #7a4d00; }
+  #status.err { background: #fbe7e7; color: #7d1d1d; }
+  #lineWarn { display: none; background: #fdf0d8; border: 2px solid #e8a33d; }
+  #lineWarn p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
+  #lineOpenBtn { width: 100%; background: #e8760a; color: #fff; font-weight: 800; }
+  footer { text-align: right; font-size: 12px; color: #9aa4b1; padding: 4px 2px 2px; }
+  #manualOverlay {
+    display: none; position: fixed; inset: 0; background: rgba(30,35,45,.55);
+    z-index: 50; padding: 18px 14px; overflow-y: auto;
+  }
+  #manualOverlay.open { display: block; }
+  #manualBox { background: #fff; border-radius: 16px; max-width: 480px; margin: 0 auto; padding: 18px; line-height: 1.75; font-size: 15px; }
+  #manualBox h2 { margin: 0 0 8px; font-size: 19px; color: #1450a0; }
+  #manualBox h3 { margin: 16px 0 4px; font-size: 16px; }
+  #manualBox p, #manualBox li { margin: 4px 0; }
+  #manualBox ul { margin: 4px 0; padding-left: 20px; }
+  #manualClose { width: 100%; background: #1450a0; color: #fff; font-weight: 800; margin-top: 16px; }
 </style>
 </head>
 <body>
-<main>
-  <h1>駐車位置メモ</h1>
-  <p id="msg" role="status"></p>
-  <div class="card">
-    <div id="when"></div>
-    <div id="elapsed"></div>
-    <div id="acc"></div>
-    <div id="dist"></div>
-    <div id="floors"></div>
-    <input id="memo" type="text" placeholder="メモ（例：3階 B-12）">
-    <label><input type="checkbox" id="withmap" checked> 共有に地図リンクを入れる</label>
-    <img id="pic" alt="駐車場所の写真" hidden>
-  </div>
-  <input id="file" type="file" accept="image/*" capture="environment" hidden>
-</main>
-<nav><div>
-  <button id="save">ここに駐車</button>
-  <button id="go">地図で戻る</button>
-  <button id="shot">写真を撮る</button>
-  <button id="share">共有する</button>
-  <button id="clear">記録を消す</button>
-</div></nav>
-<script>
-const KEY = 'parking-memo-v1';
-const $ = id => document.getElementById(id);
-let data = {}, armed = false;
-try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+<header>
+  <h1><span class="pmark">P</span>駐車メモ</h1>
+  <button id="manualBtn" type="button">取説はコチラ</button>
+</header>
 
-function store() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); }
-  catch (e) { $('msg').textContent = '保存できませんでした。空き容量を確認してください。'; }
+<section class="card" id="lineWarn">
+  <p>LINEの中で開いています。カメラ・共有・位置情報が制限されることがあります。標準ブラウザで開き直すと確実です。</p>
+  <a class="btn" id="lineOpenBtn" href="#">ブラウザで開き直す</a>
+</section>
+
+<section class="card">
+  <p class="label">階数（任意・もう一度タップで解除）</p>
+  <div id="floorGrid">
+    <button type="button" class="floorBtn" data-floor="B3">B3</button>
+    <button type="button" class="floorBtn" data-floor="B2">B2</button>
+    <button type="button" class="floorBtn" data-floor="B1">B1</button>
+    <button type="button" class="floorBtn" data-floor="1F">1F</button>
+    <button type="button" class="floorBtn" data-floor="2F">2F</button>
+    <button type="button" class="floorBtn" data-floor="3F">3F</button>
+    <button type="button" class="floorBtn" data-floor="4F">4F</button>
+    <button type="button" class="floorBtn" data-floor="5F">5F</button>
+    <button type="button" class="floorBtn" data-floor="屋上">屋上</button>
+  </div>
+  <p class="label" style="margin-top:10px">メモ（区画・目印など）</p>
+  <input id="memoInput" type="text" placeholder="例 B-12 エレベーター横" autocomplete="off">
+  <div class="photoRow">
+    <label class="btn" id="photoLabel" for="photoInput">📷 写真を撮る</label>
+    <input id="photoInput" type="file" accept="image/*" capture="environment">
+    <img id="photoThumb" alt="駐車場所の写真">
+    <button type="button" id="photoDelete">写真を消す</button>
+  </div>
+  <button type="button" id="parkBtn">ここに駐車</button>
+  <p class="note">位置が取れなくても階数・メモ・写真で保存できます。</p>
+</section>
+
+<section class="card">
+  <div id="recordInfo">まだ記録がありません。階数・メモ・写真を入れて「ここに駐車」を押してください。</div>
+  <a class="btn disabled" id="mapBtn" target="_blank" rel="noopener">🗺 地図で戻る</a>
+  <p class="note" id="mapNote"></p>
+  <div class="shareRow">
+    <button type="button" id="share1Btn" disabled>① 画像で共有</button>
+    <button type="button" id="share2Btn" disabled>② リンクで共有</button>
+  </div>
+  <p class="note" id="shareNote">共有は2段階です。まず①の画像（階数・メモ・写真入り）を送り、次に②の文字＋Googleマップリンクを送ってください。</p>
+  <button type="button" id="deleteBtn">記録を消す</button>
+</section>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<footer>駐車メモ v1-2a</footer>
+
+<div id="manualOverlay">
+  <div id="manualBox">
+    <h2>取説</h2>
+    <h3>止めた時</h3>
+    <ul>
+      <li>階数をタップし、メモに区画や目印（例 B-12 エレベーター横）を書きます。</li>
+      <li>写真は保存の前でも後でも撮れます。看板や柱を撮ると戻る時に分かりやすいです。</li>
+      <li>「ここに駐車」を押すと、位置情報と時刻を保存します。地下などで位置が取れなくても、階数・メモ・写真だけで保存できます。</li>
+    </ul>
+    <h3>戻る時</h3>
+    <ul>
+      <li>「地図で戻る」でGoogleマップが開きます（位置が取れた記録だけ）。</li>
+      <li>駐車した日時と、止めてからの時間が表示されます。</li>
+    </ul>
+    <h3>家族へ共有する時（2段階）</h3>
+    <ul>
+      <li>① 画像で共有：階数・メモ・駐車時刻を書き込んだ写真カードを送ります。</li>
+      <li>② リンクで共有：階数・メモとGoogleマップリンクの文字を送ります。</li>
+      <li>LINEでは画像と文字を一度に送ると文字が消えることがあるため、2回に分けています。同じ相手に続けて送ってください。</li>
+      <li>位置が取れていない記録では、②にリンクは付きません（階数・メモの文字だけ送ります）。</li>
+    </ul>
+    <h3>その他</h3>
+    <ul>
+      <li>記録はこの端末の中だけに保存されます。外部へ送られるのは、あなたが共有した時だけです。</li>
+      <li>ホーム画面に追加すると、アプリのように開けます。電波がなくても起動できます（地図表示には電波が必要です）。</li>
+      <li>「記録を消す」は2回タップで消えます。</li>
+    </ul>
+    <button type="button" id="manualClose">閉じる</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+var VERSION = 'v1-2a';
+var STORE_KEY = 'parking-memo-v1';
+var state = { floor: null, memo: '', photo: null, lat: null, lng: null, accuracy: null, savedAt: null };
+var shareCardFile = null;
+var cardToken = 0;
+var deleteArmed = false;
+var deleteTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function floorLabel(f) {
+  if (!f) return '';
+  if (f === '屋上') return '屋上';
+  if (f.charAt(0) === 'B') return '地下' + f.slice(1) + '階';
+  return f.replace('F', '') + '階';
 }
-function show() {
-  $('when').textContent = data.time ? new Date(data.time).toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) + ' に駐車' : 'まだ記録がありません';
-  $('acc').textContent = data.lat != null ? '位置の誤差：約' + Math.round(data.acc) + 'm' : '';
-  $('memo').value = data.memo || '';
-  $('pic').hidden = !data.photo;
-  if (data.photo) $('pic').src = data.photo;
-  $('go').disabled = data.lat == null;
-  elapsed(); floors(); track();
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function timeText(ts) { var d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function dateTimeText(ts) {
+  var d = new Date(ts);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + timeText(ts);
 }
-let over = 0;
-$('save').onclick = () => {
-  // 記録があるときは2回押しで上書き（誤タップ防止。素早い連打は無視）
-  if (data.time) {
-    const gap = Date.now() - over;
-    if (gap > 4000) {
-      over = Date.now();
-      $('save').textContent = 'もう一度押すと上書き';
-      $('msg').textContent = '前の位置・階・メモ・写真は消えます。';
-      setTimeout(() => { if (Date.now() - over >= 4000) $('save').textContent = 'ここに駐車'; }, 4100);
+function elapsedText(ts) {
+  var min = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  if (min < 60) return min + '分';
+  var h = Math.floor(min / 60), m = min % 60;
+  if (h < 24) return h + '時間' + (m ? m + '分' : '');
+  var d = Math.floor(h / 24);
+  return d + '日' + (h % 24 ? (h % 24) + '時間' : '');
+}
+function hasGps() { return typeof state.lat === 'number' && typeof state.lng === 'number'; }
+function mapsUrl() {
+  return 'https://www.google.com/maps/search/?api=1&query=' + state.lat + ',' + state.lng;
+}
+function showStatus(msg, kind) {
+  var el = $('status');
+  el.textContent = msg;
+  el.className = 'show ' + (kind || 'ok');
+}
+function clearStatus() { $('status').className = ''; $('status').textContent = ''; }
+
+/* ---------- 保存・復元・旧記録移行 ---------- */
+function persist() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    return 'ok';
+  } catch (e) {
+    try {
+      var copy = Object.assign({}, state, { photo: null });
+      localStorage.setItem(STORE_KEY, JSON.stringify(copy));
+      return 'no-photo';
+    } catch (e2) {
+      return 'fail';
+    }
+  }
+}
+function persistWithNotice() {
+  var r = persist();
+  if (r === 'no-photo') {
+    showStatus('端末の保存容量が足りず、写真は保存できませんでした（この画面を開いている間は使えます）。階数・メモ・位置は保存しました。', 'warn');
+  } else if (r === 'fail') {
+    showStatus('記録を保存できませんでした。端末の空き容量を確認してください（この画面を開いている間は使えます）。', 'err');
+  }
+  return r;
+}
+function num(v) {
+  if (typeof v === 'number' && isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v))) return Number(v);
+  return null;
+}
+function parseTime(v) {
+  var n = num(v);
+  if (n !== null) {
+    if (n > 1e12) return n;
+    if (n > 1e9) return n * 1000;
+    return null;
+  }
+  if (typeof v === 'string') {
+    var t = Date.parse(v);
+    if (isFinite(t)) return t;
+  }
+  return null;
+}
+function pickFromObject(obj, out, depth) {
+  if (!obj || typeof obj !== 'object' || depth > 4) return;
+  var keys = Object.keys(obj);
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i], v = obj[k], lk = k.toLowerCase();
+    if (out.lat === null && (lk === 'lat' || lk === 'latitude' || k === '緯度')) out.lat = num(v);
+    else if (out.lng === null && (lk === 'lng' || lk === 'lon' || lk === 'long' || lk === 'longitude' || k === '経度')) out.lng = num(v);
+    else if (!out.memo && (lk === 'memo' || lk === 'note' || lk === 'comment' || k === 'メモ') && typeof v === 'string') out.memo = v;
+    else if (!out.floor && (lk === 'floor' || lk === 'level' || k === '階数' || k === '階') && typeof v === 'string') out.floor = v;
+    else if (out.savedAt === null && (lk === 'savedat' || lk === 'timestamp' || lk === 'time' || lk === 'date' || lk === 'parkedat' || k === '駐車日時' || k === '時刻')) out.savedAt = parseTime(v);
+    else if (!out.photo && typeof v === 'string' && v.indexOf('data:image/') === 0) out.photo = v;
+    else if (v && typeof v === 'object') pickFromObject(v, out, depth + 1);
+  }
+}
+function migrateOld() {
+  try {
+    var out = { floor: null, memo: '', photo: null, lat: null, lng: null, accuracy: null, savedAt: null };
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (!key || key === STORE_KEY) continue;
+      var raw = localStorage.getItem(key);
+      if (raw == null) continue;
+      var parsed = null;
+      try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+      if (parsed && typeof parsed === 'object') {
+        pickFromObject(parsed, out, 0);
+      } else {
+        var lk = key.toLowerCase();
+        if (out.lat === null && lk.indexOf('lat') >= 0) out.lat = num(raw);
+        else if (out.lng === null && (lk.indexOf('lng') >= 0 || lk.indexOf('lon') >= 0)) out.lng = num(raw);
+        else if (!out.memo && lk.indexOf('memo') >= 0) out.memo = raw;
+        else if (!out.floor && lk.indexOf('floor') >= 0) out.floor = raw;
+        else if (!out.photo && raw.indexOf('data:image/') === 0) out.photo = raw;
+        else if (out.savedAt === null && (lk.indexOf('time') >= 0 || lk.indexOf('date') >= 0)) out.savedAt = parseTime(raw);
+      }
+    }
+    if (out.lat !== null && (out.lat < -90 || out.lat > 90)) out.lat = null;
+    if (out.lng !== null && (out.lng < -180 || out.lng > 180)) out.lng = null;
+    if (out.lat === null || out.lng === null) { out.lat = null; out.lng = null; }
+    if (out.floor && !/^(B[1-9]|[1-9]F|屋上)$/.test(out.floor)) {
+      var m = out.floor.match(/^地下?([1-9])階$/) || out.floor.match(/^([1-9])階$/);
+      if (m) out.floor = (out.floor.indexOf('地下') === 0 ? 'B' + m[1] : m[1] + 'F');
+      else if (out.floor.indexOf('屋上') >= 0) out.floor = '屋上';
+      else out.floor = null;
+    }
+    if (out.lat !== null || out.memo || out.floor || out.photo) {
+      if (out.savedAt === null) out.savedAt = Date.now();
+      state = out;
+      persist();
+      return true;
+    }
+  } catch (e) { /* 移行失敗は通常スタート */ }
+  return false;
+}
+function load() {
+  var migrated = false;
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && typeof s === 'object') {
+        state = {
+          floor: s.floor || null, memo: s.memo || '', photo: s.photo || null,
+          lat: num(s.lat), lng: num(s.lng), accuracy: num(s.accuracy),
+          savedAt: num(s.savedAt)
+        };
+        if (state.lat === null || state.lng === null) { state.lat = null; state.lng = null; }
+      }
+    } else {
+      migrated = migrateOld();
+    }
+  } catch (e) { /* 壊れた記録は空スタート */ }
+  return migrated;
+}
+
+/* ---------- 画面描画 ---------- */
+function render() {
+  var btns = document.querySelectorAll('.floorBtn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('selected', btns[i].getAttribute('data-floor') === state.floor);
+  }
+  if (document.activeElement !== $('memoInput')) $('memoInput').value = state.memo || '';
+  var thumb = $('photoThumb');
+  if (state.photo) {
+    thumb.src = state.photo; thumb.style.display = 'block';
+    $('photoDelete').style.display = 'inline-flex';
+    $('photoLabel').textContent = '📷 写真を撮り直す';
+  } else {
+    thumb.removeAttribute('src'); thumb.style.display = 'none';
+    $('photoDelete').style.display = 'none';
+    $('photoLabel').textContent = '📷 写真を撮る';
+  }
+  var info = $('recordInfo'), mapBtn = $('mapBtn'), mapNote = $('mapNote');
+  if (state.savedAt) {
+    var head = [floorLabel(state.floor), state.memo].filter(Boolean).join('　') || '（階数・メモなし）';
+    var gpsLine = hasGps()
+      ? '位置を保存済み' + (state.accuracy ? '（誤差 約' + Math.round(state.accuracy) + 'm）' : '')
+      : '位置情報なし（階数・メモ・写真の記録）';
+    info.innerHTML = '';
+    var big = document.createElement('div'); big.className = 'big'; big.textContent = head;
+    var line = document.createElement('div');
+    line.textContent = dateTimeText(state.savedAt) + ' 駐車 ・ ' + elapsedText(state.savedAt) + '経過';
+    var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = gpsLine;
+    info.appendChild(big); info.appendChild(line); info.appendChild(sub);
+    if (hasGps()) {
+      mapBtn.href = mapsUrl(); mapBtn.classList.remove('disabled');
+      mapNote.textContent = '';
+    } else {
+      mapBtn.removeAttribute('href'); mapBtn.classList.add('disabled');
+      mapNote.textContent = '位置情報が取れていないため、地図は開けません。階数・メモ・写真を見て戻ってください。';
+    }
+    $('share2Btn').disabled = false;
+    $('shareNote').textContent = hasGps()
+      ? '共有は2段階です。まず①の画像（階数・メモ・写真入り）を送り、次に②の文字＋Googleマップリンクを送ってください。'
+      : '位置情報がない記録です。①の画像と、②の階数・メモの文字（リンクなし）を送ってください。';
+  } else {
+    info.textContent = 'まだ記録がありません。階数・メモ・写真を入れて「ここに駐車」を押してください。';
+    mapBtn.removeAttribute('href'); mapBtn.classList.add('disabled');
+    mapNote.textContent = '';
+    $('share1Btn').disabled = true;
+    $('share2Btn').disabled = true;
+    $('shareNote').textContent = '「ここに駐車」で保存すると、①画像と②リンクの2段階共有ができます。';
+  }
+}
+function recordChanged() {
+  $('share2Btn').classList.remove('emphasis');
+  render();
+  scheduleCard();
+}
+
+/* ---------- 共有カード生成（タップ前に事前生成） ---------- */
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  var lines = [], cur = '';
+  var chars = String(text || '').split('');
+  for (var i = 0; i < chars.length; i++) {
+    var test = cur + chars[i];
+    if (ctx.measureText(test).width > maxWidth && cur) {
+      lines.push(cur); cur = chars[i];
+      if (lines.length >= maxLines) break;
+    } else cur = test;
+  }
+  if (lines.length < maxLines && cur) lines.push(cur);
+  if (lines.length === maxLines && cur && lines[maxLines - 1] !== cur) {
+    lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+  }
+  return lines;
+}
+function loadImage(src) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+function buildCard() {
+  var W = 1080;
+  var photoH = state.photo ? 810 : 0;
+  var canvas = document.createElement('canvas');
+  var ctx = canvas.getContext('2d');
+  ctx.font = '700 64px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  var memoLines = state.memo ? wrapLines(ctx, state.memo, W - 120, 3) : [];
+  var panelH = 300 + memoLines.length * 84 + 110;
+  canvas.width = W;
+  canvas.height = photoH + panelH;
+  ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fdf6ec';
+  ctx.fillRect(0, 0, W, canvas.height);
+  var drawPanel = function () {
+    var y = photoH;
+    ctx.fillStyle = '#1450a0';
+    ctx.fillRect(0, y, W, 14);
+    ctx.fillStyle = '#1450a0';
+    ctx.font = '800 150px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    ctx.textBaseline = 'top';
+    var floor = floorLabel(state.floor) || '駐車位置';
+    ctx.fillText(floor, 60, y + 36);
+    var ty = y + 36 + 180;
+    ctx.fillStyle = '#26313d';
+    ctx.font = '700 64px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    memoLines.forEach(function (line) { ctx.fillText(line, 60, ty); ty += 84; });
+    ctx.fillStyle = '#6b7684';
+    ctx.font = '500 52px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    if (state.savedAt) ctx.fillText(dateTimeText(state.savedAt) + ' 駐車', 60, ty + 10);
+  };
+  var finish = function () {
+    return new Promise(function (resolve) {
+      canvas.toBlob(function (blob) { resolve(blob); }, 'image/jpeg', 0.88);
+    });
+  };
+  if (state.photo) {
+    return loadImage(state.photo).then(function (img) {
+      var scale = Math.max(W / img.naturalWidth, photoH / img.naturalHeight);
+      var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (W - dw) / 2, (photoH - dh) / 2, dw, dh);
+      drawPanel();
+      return finish();
+    }).catch(function () { drawPanel(); return finish(); });
+  }
+  ctx.fillStyle = '#1450a0';
+  ctx.fillRect(0, 0, W, 14);
+  drawPanel();
+  return finish();
+}
+function scheduleCard() {
+  var token = ++cardToken;
+  shareCardFile = null;
+  if (!state.savedAt) { $('share1Btn').disabled = true; return; }
+  $('share1Btn').disabled = true;
+  $('share1Btn').textContent = '① 画像を準備中…';
+  buildCard().then(function (blob) {
+    if (token !== cardToken) return;
+    if (!blob) {
+      $('share1Btn').textContent = '① 画像で共有';
+      showStatus('共有カード画像を作れませんでした。②の文字だけでも送れます。', 'err');
       return;
     }
-    if (gap < 600) return;
-    over = 0;
-    $('save').textContent = 'ここに駐車';
-  }
-  // 記録前に入れた階・メモ・写真は引き継ぐ。前回の位置は必ず消す
-  const keep = data.time ? {} : {floor: data.floor, memo: data.memo, photo: data.photo};
-  const id = Date.now();
-  data = {...keep, time: id};
-  $('msg').textContent = '時刻を保存しました。位置を取得中…';
-  store(); show();
-  const fail = () => { if (data.time === id) $('msg').textContent = '位置なしで保存しました。階やメモ、写真を残してください。'; };
-  if (!navigator.geolocation) return fail();
-  navigator.geolocation.getCurrentPosition(p => {
-    if (data.time !== id) return;
-    Object.assign(data, {lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy});
-    $('msg').textContent = '位置も保存しました。';
-    store(); show();
-  }, fail, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
-};
-
-let watch = null;
-function track() {
-  if (watch !== null) navigator.geolocation.clearWatch(watch);
-  watch = null;
-  $('dist').textContent = '';
-  if (data.lat == null || document.hidden || !navigator.geolocation) return;
-  watch = navigator.geolocation.watchPosition(p => {
-    const rad = Math.PI / 180;
-    const x = (data.lng - p.coords.longitude) * rad * Math.cos(data.lat * rad);
-    const y = (data.lat - p.coords.latitude) * rad;
-    const m = Math.hypot(x, y) * 6371000;
-    const dir = ['北','北東','東','南東','南','南西','西','北西'][Math.round((Math.atan2(x, y) / rad + 360) / 45) % 8];
-    $('dist').textContent = m <= Math.max(10, p.coords.accuracy) ? '車の近くです' : `車は${dir}へ約${m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(1) + 'km'}（直線）`;
-  }, () => { $('dist').textContent = '現在地が取れないため距離は出せません'; }, {enableHighAccuracy: true});
-}
-document.addEventListener('visibilitychange', track);
-
-function elapsed() {
-  if (!data.time) { $('elapsed').textContent = ''; return; }
-  const m = Math.floor((Date.now() - data.time) / 60000);
-  $('elapsed').textContent = (m >= 60 ? Math.floor(m / 60) + '時間' : '') + (m % 60) + '分経過';
-}
-setInterval(elapsed, 15000);
-
-['B3','B2','B1','1F','2F','3F','4F','5F','屋上'].forEach(f => {
-  const b = document.createElement('button');
-  b.textContent = f;
-  b.onclick = () => { data.floor = data.floor === f ? '' : f; store(); floors(); };
-  $('floors').append(b);
-});
-function floors() {
-  for (const b of $('floors').children) b.setAttribute('aria-pressed', b.textContent === data.floor);
+    shareCardFile = new File([blob], 'parking.jpg', { type: 'image/jpeg' });
+    $('share1Btn').disabled = false;
+    $('share1Btn').textContent = '① 画像で共有';
+  }).catch(function () {
+    if (token !== cardToken) return;
+    $('share1Btn').textContent = '① 画像で共有';
+    showStatus('共有カード画像を作れませんでした。②の文字だけでも送れます。', 'err');
+  });
 }
 
-$('share').onclick = async () => {
-  if (!data.time && !data.floor && !data.memo && !data.photo) { $('msg').textContent = '共有する記録がありません。'; return; }
-  let text = ['駐車位置', data.time ? $('when').textContent : '', data.floor, data.memo].filter(Boolean).join('\n');
-  if ($('withmap').checked && data.lat != null) text += `\nhttps://www.google.com/maps/search/?api=1&query=${data.lat},${data.lng}`;
-  const msg = {text};
-  if (data.photo) {
-    const bytes = Uint8Array.from(atob(data.photo.split(',')[1]), c => c.charCodeAt(0));
-    const files = [new File([bytes], 'parking.jpg', {type: 'image/jpeg'})];
-    if (navigator.canShare && navigator.canShare({files})) msg.files = files;
-  }
-  try {
-    if (navigator.share) await navigator.share(msg);
-    else { await navigator.clipboard.writeText(text); $('msg').textContent = 'コピーしました。LINEなどに貼り付けてください。'; }
-  } catch (e) {
-    if (e.name !== 'AbortError') $('msg').textContent = '共有できませんでした。';
-  }
-};
-$('go').onclick = () => {
-  location.href = `https://www.google.com/maps/dir/?api=1&destination=${data.lat},${data.lng}&travelmode=walking`;
-};
-$('memo').oninput = () => { data.memo = $('memo').value; store(); };
-$('shot').onclick = () => $('file').click();
-$('file').onchange = () => {
-  const f = $('file').files[0];
-  if (!f) return;
-  const img = new Image();
-  img.onload = () => {
-    const r = Math.min(1, 1000 / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = img.width * r; c.height = img.height * r;
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    data.photo = c.toDataURL('image/jpeg', 0.7);
-    URL.revokeObjectURL(img.src);
-    store(); show();
-  };
-  img.onerror = () => { $('msg').textContent = 'この写真は読み込めませんでした。撮り直してください。'; };
-  img.src = URL.createObjectURL(f);
-  $('file').value = '';
-};
-$('clear').onclick = () => {
-  if (!armed) {
-    armed = true;
-    $('clear').textContent = 'もう一度押すと消します';
-    setTimeout(() => { armed = false; $('clear').textContent = '記録を消す'; }, 3000);
+/* ---------- 共有 ---------- */
+function shareText() {
+  var parts = [floorLabel(state.floor), state.memo].filter(Boolean).join(' ');
+  var head = '駐車位置' + (parts ? ': ' + parts : '');
+  if (state.savedAt) head += '（' + timeText(state.savedAt) + '駐車）';
+  return hasGps() ? head + '\n' + mapsUrl() : head;
+}
+function downloadCard(reason) {
+  if (!shareCardFile) { showStatus('共有カード画像がまだ準備できていません。少し待ってからもう一度押してください。', 'warn'); return; }
+  var url = URL.createObjectURL(shareCardFile);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'parking.jpg';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  showStatus(reason + '画像を保存しました。次に②を送ってください。', 'warn');
+  $('share2Btn').classList.add('emphasis');
+}
+function onShare1() {
+  if (!shareCardFile) { showStatus('共有カード画像を準備中です。少し待ってからもう一度押してください。', 'warn'); return; }
+  var canFile = false;
+  try { canFile = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [shareCardFile] })); } catch (e) { canFile = false; }
+  if (!canFile) {
+    downloadCard(navigator.share ? 'この環境では画像ファイルの共有が使えないため、' : 'この環境では共有シートが使えないため、');
     return;
   }
-  armed = false;
-  $('clear').textContent = '記録を消す';
-  data = {}; store(); show();
-  $('msg').textContent = '消しました。';
-};
-show();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.share({ files: [shareCardFile] }).then(function () {
+    showStatus('①の画像を送りました。次に②のリンクを同じ相手に送ってください。', 'ok');
+    $('share2Btn').classList.add('emphasis');
+  }).catch(function (err) {
+    if (err && err.name === 'AbortError') {
+      showStatus('共有をキャンセルしました。', 'warn');
+      return;
+    }
+    downloadCard('共有シートで送れなかったため、');
+  });
+}
+function copyTextFallback(reason) {
+  var text = shareText();
+  var done = function () {
+    showStatus(reason + '文字をコピーしました。貼り付けて送ってください。', 'warn');
+  };
+  var fail = function () {
+    showStatus(reason + 'コピーもできませんでした。下の文字を長押しでコピーしてください。\n' + text, 'err');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fail);
+  } else fail();
+}
+function onShare2() {
+  var text = shareText();
+  if (!navigator.share) {
+    copyTextFallback('この環境では共有シートが使えないため、');
+    return;
+  }
+  navigator.share({ text: text }).then(function () {
+    showStatus(hasGps() ? '②のリンクを送りました。共有完了です。' : '②の文字を送りました（位置情報がないためリンクなし）。共有完了です。', 'ok');
+    $('share2Btn').classList.remove('emphasis');
+  }).catch(function (err) {
+    if (err && err.name === 'AbortError') {
+      showStatus('共有をキャンセルしました。', 'warn');
+      return;
+    }
+    copyTextFallback('共有シートで送れなかったため、');
+  });
+}
+
+/* ---------- 駐車保存 ---------- */
+function saveRecord(gps, gpsErrorMsg) {
+  state.savedAt = Date.now();
+  if (gps) {
+    state.lat = gps.lat; state.lng = gps.lng; state.accuracy = gps.accuracy;
+  } else {
+    state.lat = null; state.lng = null; state.accuracy = null;
+  }
+  var r = persistWithNotice();
+  recordChanged();
+  if (r === 'ok') {
+    showStatus(gps
+      ? '保存しました（位置情報あり' + (gps.accuracy ? '、誤差 約' + Math.round(gps.accuracy) + 'm' : '') + '）。'
+      : '保存しました。' + (gpsErrorMsg || '位置情報は取れませんでした。') + '階数・メモ・写真で戻れます。',
+      gps ? 'ok' : 'warn');
+  }
+}
+function onPark() {
+  var btn = $('parkBtn');
+  btn.disabled = true;
+  btn.textContent = '位置を取得中…';
+  var finish = function (gps, msg) {
+    btn.disabled = false;
+    btn.textContent = 'ここに駐車';
+    saveRecord(gps, msg);
+  };
+  if (!navigator.geolocation) {
+    finish(null, 'この環境では位置情報が使えません。');
+    return;
+  }
+  var settled = false;
+  var timer = setTimeout(function () {
+    if (!settled) { settled = true; finish(null, '位置情報の取得が時間切れになりました。'); }
+  }, 9000);
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    finish({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }, null);
+  }, function (err) {
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    var msg = '位置情報が取れませんでした。';
+    if (err && err.code === 1) msg = '位置情報が許可されませんでした。';
+    else if (err && err.code === 3) msg = '位置情報の取得が時間切れになりました。';
+    finish(null, msg);
+  }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+}
+
+/* ---------- 写真 ---------- */
+function shrinkToDataUrl(img, maxSide, quality) {
+  var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
+}
+function onPhotoChange() {
+  var input = $('photoInput');
+  var file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  var url = URL.createObjectURL(file);
+  loadImage(url).then(function (img) {
+    URL.revokeObjectURL(url);
+    var sizes = [[1280, 0.82], [960, 0.72], [720, 0.65]];
+    var saved = false;
+    for (var i = 0; i < sizes.length; i++) {
+      state.photo = shrinkToDataUrl(img, sizes[i][0], sizes[i][1]);
+      if (persist() === 'ok') { saved = true; break; }
+    }
+    if (!saved) {
+      persist();
+      showStatus('端末の保存容量が足りず、写真は保存できませんでした（この画面を開いている間は使えます）。', 'warn');
+    } else {
+      showStatus('写真を保存しました。', 'ok');
+    }
+    recordChanged();
+  }).catch(function () {
+    URL.revokeObjectURL(url);
+    showStatus('写真を読み込めませんでした。もう一度撮ってください。', 'err');
+  });
+}
+
+/* ---------- 初期化・イベント ---------- */
+function init() {
+  var migrated = load();
+  if (/Line\//i.test(navigator.userAgent)) {
+    $('lineWarn').style.display = 'block';
+    var u = new URL(location.href);
+    u.searchParams.set('openExternalBrowser', '1');
+    $('lineOpenBtn').href = u.toString();
+  }
+  var btns = document.querySelectorAll('.floorBtn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () {
+      var f = this.getAttribute('data-floor');
+      state.floor = (state.floor === f) ? null : f;
+      persistWithNotice();
+      recordChanged();
+    });
+  }
+  var memoTimer = null;
+  $('memoInput').addEventListener('input', function () {
+    state.memo = this.value;
+    clearTimeout(memoTimer);
+    memoTimer = setTimeout(function () { persistWithNotice(); recordChanged(); }, 400);
+  });
+  $('memoInput').addEventListener('change', function () {
+    state.memo = this.value;
+    persistWithNotice();
+    recordChanged();
+  });
+  $('photoInput').addEventListener('change', onPhotoChange);
+  $('photoDelete').addEventListener('click', function () {
+    state.photo = null;
+    persistWithNotice();
+    recordChanged();
+    showStatus('写真を消しました。', 'ok');
+  });
+  $('parkBtn').addEventListener('click', onPark);
+  $('share1Btn').addEventListener('click', onShare1);
+  $('share2Btn').addEventListener('click', onShare2);
+  $('deleteBtn').addEventListener('click', function () {
+    var btn = $('deleteBtn');
+    if (!deleteArmed) {
+      deleteArmed = true;
+      btn.textContent = '本当に消す？もう一度タップ';
+      btn.classList.add('confirm');
+      clearTimeout(deleteTimer);
+      deleteTimer = setTimeout(function () {
+        deleteArmed = false;
+        btn.textContent = '記録を消す';
+        btn.classList.remove('confirm');
+      }, 4000);
+      return;
+    }
+    clearTimeout(deleteTimer);
+    deleteArmed = false;
+    btn.textContent = '記録を消す';
+    btn.classList.remove('confirm');
+    state = { floor: null, memo: '', photo: null, lat: null, lng: null, accuracy: null, savedAt: null };
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    $('memoInput').value = '';
+    recordChanged();
+    showStatus('記録を消しました。', 'ok');
+  });
+  $('manualBtn').addEventListener('click', function () { $('manualOverlay').classList.add('open'); });
+  $('manualClose').addEventListener('click', function () { $('manualOverlay').classList.remove('open'); });
+  $('manualOverlay').addEventListener('click', function (e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') $('manualOverlay').classList.remove('open');
+  });
+  render();
+  scheduleCard();
+  if (migrated) showStatus('前の版の記録を引き継ぎました。内容を確認してください。', 'ok');
+  setInterval(function () { if (state.savedAt) render(); }, 30000);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
